@@ -39,6 +39,7 @@ Ask with `/paros <question>`, for example `/paros how do I connect two Gmail acc
 | [`connect-microsoft-365`](connect-microsoft-365.md) | Outlook, Teams and SharePoint for work accounts: a check with IT first (admin approval, request template), an extra tenant through its own app and device-code login, read scopes first, a local SharePoint index with links | **ready** |
 | [`connect-any-mailbox`](connect-any-mailbox.md) | Any IMAP and SMTP mailbox, password kept outside the vault, sending as a dry run unless approved; safe clean-up: delete only by UID to Trash, never expunge, one-click unsubscribe only, never from spam | **ready** |
 | [`connect-google-workspace`](connect-google-workspace.md) | Sheets, Forms, Drive and Calendar from scripts, several accounts | **ready** |
+| [`connect-google-chat`](connect-google-chat.md) | Your own Google Chat as a knowledge source: read and search, a text-only archive with voice messages transcribed, a delta file of what is new for processing, one writer across machines; sending in your name only as a preview until you say yes, signed | **ready** |
 | `connect-a-crm` | A CRM as the shared truth: contacts, deals, events, sign-ups synced from forms | planned |
 | `connect-project-tools` | Jira, Trello, Redmine, GitHub: read freely, write with approval | planned |
 | [`unified-calendar`](unified-calendar.md) | Every calendar in one agenda: noise filtered, areas tagged by rules, duplicates merged, meeting prep from your vault, invitations only with approval | **ready** |

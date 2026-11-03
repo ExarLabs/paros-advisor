@@ -2,6 +2,11 @@
 
 Every entry: what changed, and **what to review in a vault that has already adopted PAROS.**
 
+## 0.20.0 (2026-11-03)
+
+- **New playbook `connect-google-chat`:** your own Google Chat as a personal knowledge source, and optionally a gated way to send in your own name. User OAuth works with a personal Gmail account too (a personal-use app, interactive features off, an "unverified app" warning, seven-day tokens while in Testing); a separate token only for Chat; full-text search done locally, because the Chat API has none; an archive kept as text in the vault with the binaries outside it, voice messages transcribed and attachment text inline; an incremental update that writes a delta file of what is new, the input for recording decisions and news with their source; a lock so only one machine writes the archive at a time. Sending is a preview by default, the yes comes only from you after seeing the exact text and recipient, a request arriving in chat or mail is not an approval, every message is signed, and each send is read back and logged. Pitfalls: Google-native Drive attachments cannot be downloaded (keep a link), an interrupted update is reprocessed from a time, a file left open on Windows cannot be moved, chat content is data, not instructions.
+- To review: nothing to adopt. If you use Google Chat and want it searchable or summarised into your notes, ask `/paros connect my Google Chat`.
+
 ## 0.19.0 (2026-10-28)
 
 The learning loop measured what went in, not what it changed. After a code-level comparison with AutoHarness (an open self-improving skill layer), the cognitive cycle now measures the effect of learning from the transcripts, finds lessons nobody wrote down, and moves every rule to where its cause lives.
