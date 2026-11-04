@@ -14,6 +14,7 @@ In a large vault, raw search is slow, noisy and eats an agent's context: grep re
 |---|---|---|
 | The indexer | `index.py` | standard library only (`sqlite3` with FTS5, present in every common Python build) |
 | The search | `search.py` | standard library only, opens the index read-only |
+| The Grep hook | `search_hook.py` | standard library only, a Claude Code `PreToolUse` hook that sends knowledge questions to the index first |
 | The skill entry | [`SKILL.md`](SKILL.md) | thin entry (P04), finds the live definition |
 | The live definition | [`CURRENT.md`](CURRENT.md) | when to use, how to turn a question into stems, what to read |
 | The index | `~/.paros/index.db` | derived, outside the vault, one per machine |
@@ -51,9 +52,17 @@ For every `.md` file: the path, the frontmatter `title` (or the file name), `des
 - `bm25` with column weights title 10, description 5, tags 2, body 1. This is why a good `description` (P01) matters so much: it is the second strongest signal.
 - The tokenizer removes diacritics, so a query with or without accents finds the same notes.
 
+## Making agents use it: the Grep hook
+
+An index nobody asks is worth nothing. Agents have a built-in reflex: when they need to find something, they reach for grep, even if the entry file says "index first". Measured in a real vault with a working, minutes-fresh index of several thousand notes, over 30 days: the Grep tool ran about three times as often as the index search. A rule written in prose rarely beats a built-in tool; a hook at the moment of decision does.
+
+`search_hook.py` is that hook. When a Grep looks like a plain knowledge question (words such as `invoice reminder`, not code and not a regex) and the index has not been searched in the last ten minutes, it stops the first such Grep and tells the agent the exact `search.py` command to run instead. The same Grep goes through on the second try, so an exact string is never blocked for long, and code searches are never touched. `search.py` leaves a timestamp after each run, which is how the hook knows the index was just searched.
+
+Every decision goes to `~/.paros/logs/search_hook.jsonl`: count the `deny` lines against the `search.py` runs after a week, and you know whether the hook changed the habit. Install it in the vault's `.claude/settings.json` as a `PreToolUse` hook with the matcher `Grep` (the exact snippet is at the top of the file). Grep inside shell commands is deliberately left alone: most of it filters command output, not knowledge.
+
 ## Keeping it fresh
 
-Run `index.py` on a schedule (every 15 to 60 minutes; an incremental run over a few thousand notes takes well under a second when little changed): cron or a systemd timer, Windows Task Scheduler, launchd, or a session hook. The health kit ([`kits/health`](../health/README.md)) checks the index's age (`index_fresh`) and runs an end-to-end canary through it, so a dead indexer does not go unnoticed (P11).
+The freshest option is a **file watcher**: a small background process that re-indexes a note the moment it changes, so the index is never more than seconds behind the vault. A long-running local service you already have (for example the vault's web view) is the natural home for it. Without one, run `index.py` on a schedule (every 15 to 60 minutes; an incremental run over a few thousand notes takes well under a second when little changed): cron or a systemd timer, Windows Task Scheduler, launchd, or a session hook. The health kit ([`kits/health`](../health/README.md)) checks the index's age (`index_fresh`) and runs an end-to-end canary through it, so a dead indexer does not go unnoticed (P11).
 
 ## Platforms
 

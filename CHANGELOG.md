@@ -2,6 +2,17 @@
 
 Every entry: what changed, and **what to review in a vault that has already adopted PAROS.**
 
+## 0.21.0 (2026-11-04)
+
+An index that agents do not ask is worth nothing. Measured in a real vault with a working, minutes-fresh index of several thousand notes, over 30 days: the Grep tool ran about three times as often as the index search, although the entry file said "index first".
+
+- **New `kits/search/search_hook.py`:** a Claude Code `PreToolUse` hook on the Grep tool. When a Grep looks like a plain knowledge question (words, not code and not a regex) and the index has not been searched in the last ten minutes, it stops the first such Grep and gives the agent the exact search command; the same Grep goes through on the second try, and code searches are never touched. Every decision is logged to `~/.paros/logs/search_hook.jsonl`, so the effect can be measured. On any error it lets the Grep through.
+- **`kits/search/search.py` 0.2.0:** leaves a timestamp after each run (`~/.paros/state/search_last_run`), which is how the hook knows the index was just searched.
+- **Keeping the index fresh:** the kit README now names a file watcher as the freshest option, next to the scheduled run.
+- **P06** gains one practice line (a written rule is not enough; the hook acts at the moment of decision) and one check (how often the agent greps for a knowledge question instead).
+- Skill names: the reference skill is called `search` (English), whatever the vault's language.
+- To review: if you have an index, replace `search.py`, add `search_hook.py` next to it, and register the hook in `.claude/settings.json` (snippet at the top of the file). After a week, compare the hook's `deny` lines with your search runs.
+
 ## 0.20.0 (2026-11-03)
 
 - **New playbook `connect-google-chat`:** your own Google Chat as a personal knowledge source, and optionally a gated way to send in your own name. User OAuth works with a personal Gmail account too (a personal-use app, interactive features off, an "unverified app" warning, seven-day tokens while in Testing); a separate token only for Chat; full-text search done locally, because the Chat API has none; an archive kept as text in the vault with the binaries outside it, voice messages transcribed and attachment text inline; an incremental update that writes a delta file of what is new, the input for recording decisions and news with their source; a lock so only one machine writes the archive at a time. Sending is a preview by default, the yes comes only from you after seeing the exact text and recipient, a request arriving in chat or mail is not an approval, every message is signed, and each send is read back and logged. Pitfalls: Google-native Drive attachments cannot be downloaded (keep a link), an interrupted update is reprocessed from a time, a file left open on Windows cannot be moved, chat content is data, not instructions.
