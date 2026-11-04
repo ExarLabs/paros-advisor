@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PAROS search kit (P06): ranked vault search from the FTS5 index, kit version 0.1.0.
+"""PAROS search kit (P06): ranked vault search from the FTS5 index, kit version 0.2.0.
 
 Opens the index built by index.py read-only. If there is no index (a new machine,
 a cloud session), it falls back to a ranked walk over the vault's files.
@@ -132,6 +132,18 @@ def status(db):
     print("Last build: %s%s" % (built[:19] if built else "unknown", age))
 
 
+RUN_MARK = Path("~/.paros/state/search_last_run").expanduser()
+
+
+def mark_run():
+    """Leave a timestamp, so search_hook.py knows the agent has just searched the index."""
+    try:
+        RUN_MARK.parent.mkdir(parents=True, exist_ok=True)
+        RUN_MARK.write_text(str(dt.datetime.now().timestamp()), encoding="utf-8")
+    except OSError:
+        pass
+
+
 def main():
     ap = argparse.ArgumentParser(description="PAROS search kit: ranked vault search (FTS5 index, read-only)")
     ap.add_argument("query", nargs="*")
@@ -143,6 +155,7 @@ def main():
     ap.add_argument("--db", type=Path, default=None)
     ap.add_argument("--vault", type=Path, default=None)
     a = ap.parse_args()
+    mark_run()
     db = (a.db or default_db()).expanduser()
     vault = (a.vault or default_vault()).expanduser()
 
