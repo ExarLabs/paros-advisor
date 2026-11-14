@@ -1,5 +1,11 @@
 # PAROS Advisor
 
+<a href="https://exarlabs.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/exarlabs-logo-white.svg"><img src="assets/exarlabs-logo.svg" alt="ExarLabs" height="36"></picture></a>
+
+Built and maintained by [ExarLabs](https://exarlabs.com), a team of ERPNext and Frappe experts
+(ERPNext implementations, Frappe development; Frappe partnership in progress).
+**What PAROS is, in one page: [ignis.academy/paros](https://ignis.academy/paros).**
+
 **Personal Agentic Retrieval Operating System** (say it "PAR-oss").
 
 **An advisor engine for building your own PAROS: a minimal, cognitive operating system that adapts to you.**
@@ -107,4 +113,23 @@ Works with **Claude Code**, **OpenAI Codex** and **Claude Cowork** (through the 
 
 See [`LICENSE`](LICENSE). Current version: [`VERSION`](VERSION).
 
-Made by [ExarLabs](https://github.com/ExarLabs), from a PAROS in daily use since 2026.
+Made by [ExarLabs](https://exarlabs.com), from a PAROS in daily use since 2026.
+
+## About ExarLabs
+
+<a href="https://exarlabs.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/exarlabs-logo-white.svg"><img src="assets/exarlabs-logo.svg" alt="ExarLabs" height="48"></picture></a>
+
+This project is built and maintained by [ExarLabs](https://exarlabs.com). We are a team of
+ERPNext and Frappe experts: we implement ERPNext for companies and do Frappe development.
+Our Frappe partnership is in progress. Frappe and ERPNext are named here only to describe our
+work; this project is not affiliated with or endorsed by Frappe Technologies.
+
+**More from ExarLabs**
+
+- [exoskeleton-integrator](https://github.com/ExarLabs/exoskeleton-integrator): the AI Dev
+  Exoskeleton with a Frappe layer for client work: verified Frappe gotchas, triage scripts and
+  Claude Code hooks.
+- [atomic-skills](https://github.com/ExarLabs/atomic-skills): Claude Code skills for the
+  clients of Atomi, our AI automation service (in Hungarian).
+
+Contact: [exarlabs.com](https://exarlabs.com)
