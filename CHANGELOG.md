@@ -2,6 +2,16 @@
 
 Every entry: what changed, and **what to review in a vault that has already adopted PAROS.**
 
+## 0.22.0 (2026-11-21)
+
+A vault written by two machines and a scheduled cycle lost writes: the file sync keeps the last write, and a plain read-modify-write drops what the other writer added. Anthropic's talk on production agent memory (AI DevCon 2026) names the fix: hash before you draft, hash again before you write.
+
+- **New `kits/learn-merge/safe_write.py`:** optimistic locking for the shared knowledge store. A write goes through only if the file is unchanged since it was read, and it is atomic; a local lock outside the vault serialises processes on one machine.
+- **`learn_merge.py`:** every read and write goes through it; on a conflict the operation starts over from a fresh read (at most three times), the log row is retried on its own so a rule never goes in twice. New `hash <file>` command and `--expect-hash`: a reviewer passes the hash of the text it drafted from, and a stale proposal is refused without writing.
+- **`kits/cognition` render:** skips a target that changed meanwhile; the next render catches up. Works without the learn-merge kit too (plain writes then).
+- **New test** `kits/learn-merge/test_safe_write.py`: stale hash, a concurrent write with retry (the other write survives, the rule goes in once), `--expect-hash`, held and abandoned locks.
+- To review: if you adopted the learn-merge or cognition kit, copy `safe_write.py` next to `learn_merge.py`, take the new `learn_merge.py` and the `read_raw`/`write_raw` of `cognition.py`, and run the test. If your reviewer agent drafts changes, have it record `learn_merge.py hash` when it reads the target and pass `--expect-hash` when it applies.
+
 ## 0.21.0 (2026-11-04)
 
 An index that agents do not ask is worth nothing. Measured in a real vault with a working, minutes-fresh index of several thousand notes, over 30 days: the Grep tool ran about three times as often as the index search, although the entry file said "index first".

@@ -9,6 +9,7 @@ Two small scripts that turn a reviewed lesson into a change in a skill's live de
 | [`learn_merge.py`](learn_merge.py) | Applies one **typed** change (add, update, deprecate, move) to one rule, by ID. Snapshots the old version, bumps the version, logs the change. Refuses to touch the Constitution. |
 | [`judge.py`](judge.py) | Asks a model from a **different model family** whether the proposed change should go in. Returns `accept`, `reject`, `hold` or `unavailable`. |
 | [`example/CURRENT.md`](example/CURRENT.md) | A minimal skill definition to try the commands on. |
+| [`safe_write.py`](safe_write.py) | Conflict protection for concurrent writers (see [Concurrent writers](#concurrent-writers)); `test_safe_write.py` tests it. |
 
 Like every kit, this is a reference. Read it, then rebuild or adapt it for your own vault; do not copy it in blindly.
 
@@ -87,6 +88,18 @@ What every write command leaves behind, next to the target file (or in `agents/<
 ## The generated block
 
 If you also use [`kits/cognition`](../cognition/README.md), it keeps a generated list of weighted rules at the end of a target file, between the `COGNITION:BEGIN` and `COGNITION:END` HTML comment markers, and rewrites that block as a whole on every render. A rule written into it would be lost at the next render, so `learn_merge.py` treats the block like the Constitution: a section ends at the block's marker (an `add` into the last section lands above the block), `deprecate` creates the "Retired rules" section above a block that ends the file, and any operation that would write into the block or take a line out of it aborts without writing.
+
+## Concurrent writers
+
+The same rules, memory and logs are often written by more than one machine (a file sync keeps the last write) and, on one machine, by more than one process (a review and a scheduled cycle). A plain read-modify-write then silently drops what the other writer added. [`safe_write.py`](safe_write.py) adds optimistic locking, the pattern Anthropic describes for production agent memory: hash what you read, hash again before you write, and if they differ, re-read and redo.
+
+- Every file `learn_merge.py` reads is remembered by hash; every write goes through only if the file is unchanged, and it is atomic (a temp file, then a replace), so a half-written file never remains.
+- On a conflict the whole operation starts over from a fresh read, at most three times. The log row is retried on its own, so a busy `LEARNINGS.md` never adds the rule twice.
+- `learn_merge.py hash <file>` prints the target's hash. A reviewer that drafts a change from what it read passes it back with `--expect-hash <hash>`; if the file changed since, the script refuses without writing, and the reviewer redrafts on the fresh text.
+- A local lock (outside the vault, `~/.paros/run/locks`, override with `PAROS_LOCK_DIR`) serialises processes on one machine; a lock older than two minutes counts as abandoned.
+- [`kits/cognition`](../cognition/README.md) render uses the same check and simply skips a file that changed meanwhile; the next render rebuilds the block.
+- Limit: a sync that lands in the milliseconds between the check and the replace can still overwrite. Snapshots and the integration log keep that recoverable.
+- Test: `python test_safe_write.py`.
 
 ## The judge
 

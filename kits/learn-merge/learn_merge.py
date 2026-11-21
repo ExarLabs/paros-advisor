@@ -73,7 +73,11 @@ import json
 import os
 import re
 import sys
+import time
 import uuid
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import safe_write  # noqa: E402  (conflict protection)
 
 TODAY = datetime.date.today().isoformat()
 CONSTITUTION = "Constitution"
@@ -97,15 +101,25 @@ def read(p):
         return f.read()
 
 
+# Conflict protection (safe_write.py): every read_raw remembers the hash of what it read, and
+# write_raw writes only if the file has not changed since (a file never read: only if it does
+# not exist). On a conflict safe_write.Conflict is raised; main() starts over with a fresh read,
+# at most three times.
+_SEEN = {}
+
+
 def read_raw(p):
     """Read without newline translation (CRLF stays), so the write can keep the original bytes."""
     with io.open(p, encoding="utf-8", newline="") as f:
-        return f.read()
+        s = f.read()
+    _SEEN[os.path.abspath(p)] = safe_write.digest(s)
+    return s
 
 
 def write_raw(p, s):
-    with io.open(p, "w", encoding="utf-8", newline="") as f:
-        f.write(s)
+    key = os.path.abspath(p)
+    safe_write.write_if_unchanged(p, s, _SEEN.get(key))
+    _SEEN[key] = safe_write.digest(s)
 
 
 def norm(raw):
@@ -285,7 +299,20 @@ def snapshot(home, raw, ver):
             write_raw(q, raw)
 
 
-def ledger(home, op, rid, old, new, packet, reason, ver):
+def ledger(*a):
+    """Append the log row; on a conflict (someone else wrote LEARNINGS.md) re-read and append again.
+    The target is already changed at this point, so repeating the whole operation would add the
+    rule twice."""
+    for attempt in range(5):
+        try:
+            return _ledger(*a)
+        except safe_write.Conflict:
+            if attempt == 4:
+                raise
+            time.sleep(0.3)
+
+
+def _ledger(home, op, rid, old, new, packet, reason, ver):
     os.makedirs(home, exist_ok=True)
     p = os.path.join(home, "LEARNINGS.md")
     raw = read_raw(p) if os.path.exists(p) else "# Learnings\n"
@@ -347,6 +374,10 @@ def apply(args):
     cur = args.file
     home = home_dir(cur, getattr(args, "home", None))
     raw = read_raw(cur)
+    exp = getattr(args, "expect_hash", None)
+    if exp and safe_write.digest(raw) != exp:
+        fail("stale: the target changed since the proposal was drafted (expected hash %s, now %s); "
+             "re-read it and redraft the change." % (exp, safe_write.digest(raw)))
     text = norm(raw)
     before_const = constitution_hash(text)
     lines = text.split("\n")
@@ -428,7 +459,7 @@ def apply(args):
     print(json.dumps(dict(ok=True, op=args.op, rule=rid, version=new_ver), ensure_ascii=False))
 
 
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser(description="Deterministic integration of learned rules (PAROS P05)")
     sp = ap.add_subparsers(dest="op")
     sp.required = True
@@ -444,13 +475,19 @@ def main():
         if op != "move":
             p.add_argument("--packet", default="")
         p.add_argument("--reason", required=True)
+        p.add_argument("--expect-hash", dest="expect_hash", default=None,
+                       help="the target's hash (learn_merge.py hash <file>) when the proposal was drafted; "
+                            "if it changed since, refuse without writing")
         p.add_argument("--home", default=None,
                        help="folder for versions/, LEARNINGS.md and references/ "
                             "(default: the target's folder; agents/<name>/ for agents/<name>.md)")
-    for op in ("list", "check"):
+    for op in ("list", "check", "hash"):
         p = sp.add_parser(op)
         p.add_argument("file")
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
+    if a.op == "hash":
+        print(safe_write.file_hash(a.file) or "")
+        return
     if a.op == "list":
         for ln in read(a.file).split("\n"):
             m = RULE_RE.search(ln)
@@ -460,7 +497,19 @@ def main():
     if a.op == "check":
         print(json.dumps(dict(constitution_hash=constitution_hash(read(a.file))), ensure_ascii=False))
         return
-    apply(a)
+    # Conflict protection: a local lock on the target, and if the write finds that someone else
+    # wrote in the meantime (another machine's sync, a cycle, a hand edit), start over with a fresh
+    # read, at most three times. With --expect-hash there is no silent retry.
+    for attempt in range(3):
+        _SEEN.clear()
+        try:
+            with safe_write.lock(a.file):
+                apply(a)
+            return
+        except safe_write.Conflict as c:
+            if a.expect_hash or attempt == 2:
+                fail("concurrent write to the target: %s" % c)
+            print("conflict, re-reading and retrying (%d/3): %s" % (attempt + 2, c), file=sys.stderr)
 
 
 if __name__ == "__main__":

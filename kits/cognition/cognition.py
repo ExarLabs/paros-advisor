@@ -1465,15 +1465,45 @@ END_LINE = re.compile(r"(?m)^" + re.escape(END) + r"[ \t]*(?=\r?$)")
 BLOCK_RE = re.compile(r"(?ms)^" + re.escape(BEGIN) + r"\b[^\r\n]*(?=\r?$).*?^" + re.escape(END) + r"[ \t]*(?=\r?$)")
 
 
+# Conflict protection (kits/learn-merge/safe_write.py): render remembers the hash of each target when
+# it reads it, and writes it back only if nobody (another machine's sync, learn_merge, a hand edit)
+# wrote in the meantime. On a conflict the file is skipped: the generated block is rebuilt on every
+# render, so nothing is lost. Without the learn-merge kit next to this one, writes are plain.
+_SEEN = {}
+
+
+def _sw():
+    try:
+        import importlib
+        kit = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "learn-merge")
+        if kit not in sys.path:
+            sys.path.insert(0, kit)
+        return importlib.import_module("safe_write")
+    except ImportError:
+        return None
+
+
 def read_raw(p):
     """Read without newline translation, so the write can keep the original line ending (CRLF or LF)."""
     with open(p, encoding="utf-8", newline="") as f:
-        return f.read()
+        s = f.read()
+    sw = _sw()
+    if sw:
+        _SEEN[os.path.abspath(p)] = sw.digest(s)
+    return s
 
 
 def write_raw(p, txt):
-    with open(p, "w", encoding="utf-8", newline="") as f:
-        f.write(txt)
+    sw, key = _sw(), os.path.abspath(p)
+    if not sw:
+        with open(p, "w", encoding="utf-8", newline="") as f:
+            f.write(txt)
+        return
+    try:
+        sw.write_if_unchanged(p, txt, _SEEN.get(key))
+        _SEEN[key] = sw.digest(txt)
+    except sw.Conflict as c:
+        print(f"render: skipped, the file changed meanwhile (the next render catches up): {c}", file=sys.stderr)
 
 
 def eol_of(txt):
