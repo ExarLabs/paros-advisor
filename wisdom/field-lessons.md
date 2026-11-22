@@ -161,6 +161,18 @@ Every version bump broke the commands and links that called the old name. Keep t
 
 Also covered elsewhere: large files through a file tool instead of a heredoc ([`report-as-code`](../playbooks/report-as-code.md)), one session restructures shared memory ([`shared-memory-across-machines`](../playbooks/shared-memory-across-machines.md)), never merging similar files and the outside-folder deny list (agent `librarian`).
 
+**F-52. Before you change what a shared command prints, find everyone who reads it.**
+A change to the output of a widely used script would have broken a daily job that redirects that output to a file and works from it, and another that searches it for one word; the tests caught neither, only a search did. Look in the repository, its sibling repositories, the vault's scripts and the scheduled tasks; keep the old form for callers that redirect to a file or parse the text.
+
+**F-53. A missing tool is fixed by installing it, not by working around it forever.**
+Two missing command-line tools caused the same error again and again for weeks (one of them 24 times in 19 days), because the notes prescribed a workaround. When an error comes from a tool that is simply not installed on that machine, propose the exact install command; keep the workaround only until the person decides, or where installing is not allowed.
+
+**F-54. When you rename a folder, search the code too.**
+After a skill folder was renamed, only the documents were updated; a health check still imported from the old path, the error was swallowed, and one machine turned red for no reason. Search scripts, hooks and config files for the old name, then run the health checks.
+
+**F-55. Read a file with the editing tool before you edit it.**
+An agent platform's edit tool accepts only its own read, not a shell `cat`; editing after a shell read failed 20 times in 7 sessions within two weeks, each costing a round. If the edit tool says the text was not found, read the section again instead of guessing: the file may have changed under you. A reminder hook after shell reads keeps it from recurring.
+
 ## Learning and rules
 
 **F-41. Do not change a skill and its judge at the same time.**

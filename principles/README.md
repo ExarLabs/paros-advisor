@@ -1,6 +1,6 @@
 # The PAROS principles
 
-One principle per file, always the same structure: **Principle** (one or two sentences), **Why**, **Practice**, **Check** (how to see it in your own vault), **Adopt** (steps), and **Platform** notes where Claude Code and Codex differ. IDs (P00 to P12) are stable: the changelog refers to them.
+One principle per file, always the same structure: **Principle** (one or two sentences), **Why**, **Practice**, **Check** (how to see it in your own vault), **Adopt** (steps), and **Platform** notes where Claude Code and Codex differ. IDs (P00 to P13) are stable: the changelog refers to them.
 
 **Core** = every PAROS needs it. **Module** = needed when it becomes relevant.
 
@@ -19,6 +19,7 @@ One principle per file, always the same structure: **Principle** (one or two sen
 | [P10](P10-backup-and-recovery.md) | Backup: sync is not backup | core | proposal |
 | [P11](P11-health-contract.md) | No "it works" without proof | core | stable |
 | [P12](P12-one-fact-one-owner.md) | One fact, one owner | core | stable |
+| [P13](P13-agent-first-case-file.md) | Agent first: news goes to an agent, and the case file comes first | module (when you share tools with others) | proposal |
 
 ## PAROS in one sentence
 
