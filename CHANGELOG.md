@@ -2,6 +2,14 @@
 
 Every entry: what changed, and **what to review in a vault that has already adopted PAROS.**
 
+## 0.24.0 (2026-12-04)
+
+A person can only check what they understand. Agent answers are often correct but too dense to check quickly, so the person starts to trust instead of check. The aircraft industry solved the same problem for maintenance manuals with ASD-STE100, Simplified Technical English; its writing rules work for agent answers too, in any language.
+
+- **New skill `plain-language` 1.0.0:** answers by the ASD-STE100 writing rules (in our own wording, with section numbers): the answer first, short sentences, one instruction per sentence, active verbs, the condition first, one word for one meaning, no semicolons, no telegraph style. Language-specific notes live in `LOCAL.md`, with a worked Hungarian example. Ships `ste_check.py` (standard library only).
+- **The advisor uses it and offers it** (`AGENTS.md`, "Adapt to their curiosity"): on request, and once per topic after a complex explanation when the person seems unsure; it can become the person's default with a yes. It never hides a risk or an unchecked claim.
+- To review: if you review a lot of agent work, adopt `plain-language` and add one line to your vault's entry file: "When I ask for a simpler explanation, or must check what you did, answer by the plain-language skill."
+
 ## 0.23.0 (2026-11-22)
 
 Four weeks of daily use since 0.19.0 asked a harder question than "does the loop learn": does what it learns act, and how would we know? The answers moved several principles. A learned rule loaded at the start of a session acts weakly; a rule that acts at the moment of the action works. Numbers a learning system reports about itself are the easiest to fool. And in shared work, the news goes to an agent before it goes anywhere else.
