@@ -7,7 +7,7 @@
     {
       "name": "paros",
       "source": "./",
-      "description": "The PAROS Advisor: tour, diagnosis, personal guide, adoption and advice for your notes folder, plus the six PAROS agents.",
+      "description": "The PAROS Advisor: tour, diagnosis, personal guide, adoption and advice for your notes folder, plus the seven PAROS agents.",
       "category": "productivity",
       "tags": ["notes", "obsidian", "personal-knowledge"],
       "skills": ["./install/plugin-skills/"]

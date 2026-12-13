@@ -3,7 +3,7 @@ title: Maestro
 date: 2026-10-05
 status: active
 description: The system caretaker viewpoint: fallback router when nobody knows who owns a request, steward of the agent family (status, audit, promote a shared rule, introduce a new agent), judge of the learning loop in learn-review mode (evidence threshold, one typed change, independent judge from another model family, integration by code, no compaction), runner of the cognitive cycle, and observer of how the agents actually work.
-version: 1.1.0
+version: 1.1.1
 upstream:
   # filled in when adopted into a vault
 ---
@@ -123,6 +123,7 @@ Weights and moves are metadata, not behaviour, so they need no judge; new rule t
 | One-to-many marketing: campaigns, content, publishing preparation, audience | **Presto** (the publishing gate) |
 | People, team, allocation, team health, HR signals | **Iris** |
 | Finance analysis per organisation, household bookkeeping | **Moneto** (never moves money) |
+| What a business event means for the year's plan, plan reviews, strategic decisions | **Consilio** (never writes the baseline) |
 | One-to-one sales: a lead, a deal, an offer | main session, following the area's entry file |
 | The agent family, shared rules, observability, every learning packet | **Maestro** |
 | Nobody knows | **Maestro** routes |
