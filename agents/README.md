@@ -1,6 +1,6 @@
 # Agents: viewpoints you can adopt
 
-An agent in PAROS is a **viewpoint** (P03): a way of holding your vault, with a map, rules and an attitude. These six come from a PAROS in daily use, cleaned of personal data, names kept. Each one cuts across several areas of a life or a business; inside one area, the area's own entry file is enough.
+An agent in PAROS is a **viewpoint** (P03): a way of holding your vault, with a map, rules and an attitude. These seven come from a PAROS in daily use, cleaned of personal data, names kept. Each one cuts across several areas of a life or a business; inside one area, the area's own entry file is enough.
 
 | Agent | Viewpoint | Never does alone | Adopt when |
 |---|---|---|---|
@@ -8,6 +8,7 @@ An agent in PAROS is a **viewpoint** (P03): a way of holding your vault, with a 
 | [**Iris**](iris/CURRENT.md) | People: per-person notes (append-only), roster, allocation, pulse | write compensation or formal evaluations, judge | You lead a team or work with many people across areas |
 | [**Moneto**](moneto/CURRENT.md) | Finance per organization: methodology notes, analysis, bookkeeping behind a confirmation gate | move money, give investment advice | You keep the books of a business or a household |
 | [**Presto**](presto/CURRENT.md) | Marketing, one to many: campaigns, adapting content to platforms, a publishing gate, a publication log | publish | You publish regularly on more than one channel |
+| [**Consilio**](consilio/CURRENT.md) | Business development: every business event held against a frozen baseline plan and a live forecast, impact sheets, estimates scored against outcomes, strategic frameworks picked by the situation | write the baseline plan, send, publish | You run a business with a yearly plan and want to know what each piece of news means for it |
 | [**Librarian**](librarian/CURRENT.md) | Knowledge caretaker: indexes, frontmatter and link audits, tidying, wide retrieval as a context-protecting worker | delete (it archives) | **Early**: once the vault has a couple of hundred notes, or as soon as finding something takes more than one try. Together with the search index it is the first thing to build |
 | [**Maestro**](maestro/CURRENT.md) | The system's caretaker: router when no one owns a request, the learning review (`kits/learn-merge`) and the cognitive cycle (`kits/cognition`) | change a constitution | You switch on closed-loop learning (P05) |
 

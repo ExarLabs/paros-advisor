@@ -23,6 +23,7 @@
   ],
   "agents": [
     "./agents/alfred/agent.claude.md",
+    "./agents/consilio/agent.claude.md",
     "./agents/iris/agent.claude.md",
     "./agents/librarian/agent.claude.md",
     "./agents/maestro/agent.claude.md",

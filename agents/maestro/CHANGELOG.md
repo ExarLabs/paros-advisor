@@ -2,6 +2,11 @@
 
 Every entry: what changed, and **what to review in a vault that has already adopted this agent.**
 
+## 1.1.1 (2026-12-13)
+
+- Routing table: business events against the plan, plan reviews and strategic decisions go to **Consilio**.
+- To review: if you adopt Consilio, add the row to your Maestro's routing table, and add `consilio` to every allow-list that names agents (rule R-002).
+
 ## 1.1.0 (2026-10-28)
 
 - `cycle` grows from seven to eleven steps, following `kits/cognition` 0.2.0: measure the effect of learning from the transcripts (friction, the rules with a signal pattern, rules without effect), detect recurring errors without a rule and write packets for them, curate every cycle (the rule moves to its cause; lossless operations; new text only with the judge's yes; never set `enforce`), and reflect on how the system learns.

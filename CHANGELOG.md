@@ -2,6 +2,15 @@
 
 Every entry: what changed, and **what to review in a vault that has already adopted PAROS.**
 
+## 0.25.0 (2026-12-13)
+
+A business with a yearly plan hears news every day: an offer signed, a deal lost, a client that shrinks, a person who becomes free. Each one moves the year a little, but nobody says how much until the year is over. A seventh viewpoint asks one question about every piece of news: what does this mean for the plan?
+
+- **New agent `consilio` 1.0.0, the business development advisor:** two plans that are never mixed (a frozen, accepted baseline protected by a fingerprint, and a live forecast refreshed after every cycle); six modes (impact, weekly, monthly, calib, retro, ask); a seven-line impact sheet in plain language; an event log and a forecast log where the owner's and the agent's estimates are written down first and scored against the outcome; inference notes in the case file (P13), marked as opinion; a permission table (on its own, only with a yes, never).
+- **A framework selector:** in every decision the agent picks the strategic frameworks the situation needs and runs them without asking (real options, scenarios, game theory, Ansoff, VRIO, balanced scorecard, OKR, Lean Startup, variance analysis, the pyramid principle and others). Their method lives in `agents/consilio/frameworks.md`, adapted from `ironyjk/strategy-frameworks` (MIT) and Anthropic's `knowledge-work-plugins`.
+- **Maestro 1.1.1:** one routing row for Consilio. The plugin ships seven agents.
+- To review: adopt Consilio only if you keep a yearly plan and a script that can simulate it; without the script, start with `ask` and `calib` and let the tool-gap list grow the engine. If you adopt it, add `consilio` to every allow-list that names agents.
+
 ## 0.24.0 (2026-12-04)
 
 A person can only check what they understand. Agent answers are often correct but too dense to check quickly, so the person starts to trust instead of check. The aircraft industry solved the same problem for maintenance manuals with ASD-STE100, Simplified Technical English; its writing rules work for agent answers too, in any language.
